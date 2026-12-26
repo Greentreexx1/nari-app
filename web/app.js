@@ -52,7 +52,22 @@
   // v2.2: 로컬 MP3가 아직 없고 youtube_id가 확인된 곡만 공식 YouTube 플레이어를 임베드한다.
   //    extraction/다운로드/광고 우회/숨김 재생 없음 — 화면 안에 보이는 16:9 iframe만 사용.
   const YT_EMBED_BASE = 'https://www.youtube-nocookie.com/embed/';
-  const YT_EMBED_PARAMS = '?rel=0&playsinline=1&autoplay=1';
+  const YT_EMBED_PARAMS = '?rel=0&playsinline=1&autoplay=1&enablejsapi=1&cc_load_policy=0';
+
+  function ytFrameEl() {
+    const wrap = $('#ytFrameWrap');
+    return wrap ? wrap.querySelector('iframe.yt-frame') : null;
+  }
+  function ytCmd(func) {
+    const fr = ytFrameEl();
+    if (!fr || !fr.contentWindow) return false;
+    try {
+      fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), 'https://www.youtube-nocookie.com');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -674,6 +689,7 @@
     if (mode === 'youtube' && state.playerOpen && t && t.youtubeId) {
       if (wrap && wrap.dataset.videoId !== t.youtubeId) {
         wrap.dataset.videoId = t.youtubeId;
+        state.playing = true;
         wrap.innerHTML = `<iframe class="yt-frame" src="${YT_EMBED_BASE}${t.youtubeId}${YT_EMBED_PARAMS}" title="${esc(t.title)} — ${esc(t.artist)} 공식 YouTube 플레이어" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
       }
     } else if (wrap && (wrap.innerHTML || wrap.dataset.videoId)) {
@@ -946,8 +962,14 @@
     if (!t) { toast('재생할 곡이 없어요'); return; }
     const mode = mediaMode(t);
     if (mode === 'youtube') {
-      if (!state.playerOpen) openPlayer();
-      else toast('공식 YouTube 플레이어 안에서 재생을 눌러 주세요', 1900);
+      if (!state.playerOpen) { openPlayer(); return; }
+      if (ytCmd('playVideo')) {
+        state.playing = true;
+        syncPlaybackUI();
+        renderTrackList();
+      } else {
+        toast('공식 YouTube 플레이어 안에서 재생을 눌러 주세요', 1900);
+      }
       return;
     }
     if (mode === 'none') {
@@ -976,7 +998,20 @@
     if (!audio) return;
     const t = currentTrack();
     const mode = t ? mediaMode(t) : 'local';
-    if (mode === 'youtube' || mode === 'none') { playCurrent(); return; }
+    if (mode === 'none') { playCurrent(); return; }
+    if (mode === 'youtube') {
+      if (!state.playerOpen) { openPlayer(); return; }
+      if (state.playing) {
+        ytCmd('pauseVideo');
+        state.playing = false;
+      } else {
+        ytCmd('playVideo');
+        state.playing = true;
+      }
+      syncPlaybackUI();
+      renderTrackList();
+      return;
+    }
     if (audio.paused) playCurrent();
     else audio.pause();
   }
