@@ -1,0 +1,158 @@
+{
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "errors": [],
+  "results": [
+    {
+      "name": "playlist.json = 배열(APK 호환) 272곡",
+      "ok": true,
+      "detail": "272"
+    },
+    {
+      "name": "server/playlist.json == data/playlist.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "지니 실시간 TOP100 100곡 (1~100위 빈칸 없음)",
+      "ok": true,
+      "detail": "100"
+    },
+    {
+      "name": "곡 중복 없음 (제목+가수)",
+      "ok": true,
+      "detail": "272/272"
+    },
+    {
+      "name": "모든 곡: 제목·가수·file(music/*.mp3)·lyrics(lyrics/*.lrc)·stream_url·lyrics_url",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "외부 링크/URL 필드 없음 (youtube_id만 허용, youtube_search_url 등 0건)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "youtube_id 19곡 · 11자리 형식만",
+      "ok": true,
+      "detail": "[(1, 'GxChUrrY4bc'), (2, 'NPqtL1dtrlA'), (3, 'V2V9-9VhYJo'), (4, 'D968qfUZMUE'), (5, '7mDDM0eBWR0')]"
+    },
+    {
+      "name": "지니 1~10위 youtube_id 10곡 모두 연결(오늘자 상위권)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "14개 테마 + TOP100 곡 수 합치",
+      "ok": true,
+      "detail": "{'최신가요 TOP100': 100, 'CCM': 12, '발라드': 12, '댄스': 12, '트로트': 12, '힙합/R&B': 12, '인디': 12, 'OST': 13, '드라이브': 12, '운동': 12, '카페': 12, '밤/잠잘때': 12, '출근': 12, '비오는날': 12, '추억 8090': 15}"
+    },
+    {
+      "name": "14개 테마 모두 10~15곡 범위",
+      "ok": true,
+      "detail": "{'최신가요 TOP100': 100, 'CCM': 12, '발라드': 12, '댄스': 12, '트로트': 12, '힙합/R&B': 12, '인디': 12, 'OST': 13, '드라이브': 12, '운동': 12, '카페': 12, '밤/잠잘때': 12, '출근': 12, '비오는날': 12, '추억 8090': 15}"
+    },
+    {
+      "name": "지니 차트 출처·기준시각(2026-12-26 11:00 KST)",
+      "ok": true,
+      "detail": "2026-12-26 11:00 KST"
+    },
+    {
+      "name": "TOP100 순위·곡명·가수 = 수집한 지니 차트와 100% 일치",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "GET /playlist.json 200 · 272곡 · no-store",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "CSP frame-src youtube-nocookie/youtube 최소 허용",
+      "ok": true,
+      "detail": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    },
+    {
+      "name": "음원 없는 곡 /stream → 404 (준비 중 판별 근거)",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "PWA 로드: 272곡 · 버전 2.2",
+      "ok": true,
+      "detail": "(272, '2.2')"
+    },
+    {
+      "name": "15개 테마 칩",
+      "ok": true,
+      "detail": "15"
+    },
+    {
+      "name": "로드 직후 404 오류 토스트 없음 (선택만으로 음원 요청 안 함)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "15개 테마 전부: 렌더 행 수 = 곡 수 = 차트 카운트",
+      "ok": true,
+      "detail": "{'최신가요 TOP100': (100, '100곡'), 'CCM': (12, '12곡'), '발라드': (12, '12곡'), '댄스': (12, '12곡'), '트로트': (12, '12곡'), '힙합/R&B': (12, '12곡'), '인디': (12, '12곡'), 'OST': (13, '13곡'), '드라이브': (12, '12곡'), '운동': (12, '12곡'), '카페': (12, '12곡'), '밤/잠잘때': (12, '12곡'), '출근': (12, '12곡'), '비오는날': (12, '12곡'), '추억 8090': (15, '15곡')}"
+    },
+    {
+      "name": "홈 TOP100 칩: 100곡 · 차트 제목",
+      "ok": true,
+      "detail": "('최신가요 TOP100 차트', '100곡')"
+    },
+    {
+      "name": "1~3위: 꿈꾸던 어른이 되었나요? / 연애의 조건 / 체포하겠어",
+      "ok": true,
+      "detail": "['꿈꾸던 어른이 되었나요?', '연애의 조건 (Love Options)', '체포하겠어']"
+    },
+    {
+      "name": "스크린샷 nari-v2.2-genie-home.png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "좌상단 브랜드 마크 = 로즈골드·앰버 icon-192.png 로드됨",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모노톤 Pretendard 유지 · 네온 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1위 탭 → 공식 YouTube iframe(GxChUrrY4bc · 16:9 · 보임) · 로컬 audio 아님",
+      "ok": true,
+      "detail": "('youtube', 'https://www.youtube-nocookie.com/embed/GxChUrrY4bc?rel=0&playsinline=1', {'x': 21, 'y': 69.5625, 'width': 348, 'height': 194.875})"
+    },
+    {
+      "name": "가사 카드는 \"공식 YouTube 플레이어로 듣는 중\" 안내",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "다음 곡 → iframe src 가 2위 베스티 영상(NPqtL1dtrlA)으로 교체",
+      "ok": true,
+      "detail": "https://www.youtube-nocookie.com/embed/NPqtL1dtrlA?rel=0&playsinline=1"
+    },
+    {
+      "name": "youtube_id 없는 곡(17위 첫 눈) → \"음원 준비 중 · 영상 ID 연결 전\" + \"요청함 저장\" 버튼",
+      "ok": true,
+      "detail": "('none', '음원 준비 중\\n영상 ID 연결 전 · 요청함에 저장해 두면 관리자가 확인해요\\n요청함 저장')"
+    },
+    {
+      "name": "요청함 저장 → requests.json 에 첫 눈/EXO 저장 · 버튼 저장됨",
+      "ok": true,
+      "detail": "[{'id': 1, 'title': '첫 눈', 'artist': 'EXO', 'need_lyrics': False, 'note': '음원 준비 중 · 영상 ID 연결 전', 'status': 'pending', 'created_at': '2026-12-26T12:01:52+09:00'}]"
+    },
+    {
+      "name": "외부 이동 링크(a[href*=youtube]) 0개",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

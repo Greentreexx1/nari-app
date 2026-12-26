@@ -1,0 +1,604 @@
+{
+  "total": 119,
+  "passed": 119,
+  "failed": 0,
+  "errors": [],
+  "notes": [],
+  "results": [
+    {
+      "name": "GET / → PWA index.html (not JSON)",
+      "ok": true,
+      "detail": "200 text/html; charset=utf-8"
+    },
+    {
+      "name": "app shell security headers",
+      "ok": true,
+      "detail": "{'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff'}"
+    },
+    {
+      "name": "v2.2 CSP: frame-src 공식 YouTube(nocookie·youtube)만 허용 + frame-ancestors none",
+      "ok": true,
+      "detail": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    },
+    {
+      "name": "v2.2 Referrer-Policy strict-origin-when-cross-origin (교차 출처에 origin만·토큰 비노출)",
+      "ok": true,
+      "detail": "strict-origin-when-cross-origin"
+    },
+    {
+      "name": "manifest name/short_name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest standalone + portrait",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest relative start_url/scope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "manifest theme/background #0B0E14",
+      "ok": true,
+      "detail": "#0B0E14"
+    },
+    {
+      "name": "manifest icons 192/512/maskable",
+      "ok": true,
+      "detail": "{'192x192:any': 'icon-192.png', '512x512:any': 'icon-512.png', '512x512:maskable': 'icon-512-maskable.png'}"
+    },
+    {
+      "name": "GET /sw.js 200 JS + no-store",
+      "ok": true,
+      "detail": "200 no-store, no-cache, must-revalidate"
+    },
+    {
+      "name": "GET /app.css 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "GET /app.js 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "GET /icon-192.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "GET /icon-512.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "GET /icon-512-maskable.png 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "GET /fonts/PretendardVariable.woff2 200 font/woff2 (wOF2)",
+      "ok": true,
+      "detail": "200 font/woff2 2057688"
+    },
+    {
+      "name": "GET /fonts/OFL.txt 200 (Pretendard OFL 라이선스)",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "app.css @font-face PretendardVariable.woff2 (relative ./fonts/)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app.css: no standalone serif font-family (only sans-serif)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "형광 민트·네온 hex 0건 (app.css/index.html/app.js/manifest/sw)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "GET /playlist.json JSON (APK compatible)",
+      "ok": true,
+      "detail": "200 6"
+    },
+    {
+      "name": "GET /stream Range 206 audio/mpeg",
+      "ok": true,
+      "detail": "206 len=100"
+    },
+    {
+      "name": "GET /lyrics 200 text/plain",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "GET /requests initial []",
+      "ok": true,
+      "detail": "b'[]'"
+    },
+    {
+      "name": "path escape blocked /..%2fserver%2fserver.py",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "path escape blocked /%2e%2e/server.py",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "path escape blocked /app.js/../../server.py",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "path escape blocked /web/../server/server.py",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "POST /requests rejected 404",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "name": "PWA loaded 6 tracks via token path",
+      "ok": true,
+      "detail": "{'theme': 'A', 'loaded': True, 'loadError': '', 'tracks': 6, 'current': 0, 'playing': False, 'tab': 'home', 'chip': '', 'query': '', 'searchOpen': False, 'shuffle': False, 'repeat': 'off', 'likes': [], 'requests': 0, 'requestsError': False, 'playerOpen': False, 'settingsOpen': False, 'swState': 'registered', 'editing': False, 'orderTheme': 'all', 'orderKeys': [], 'mediaCurrent': 'local', 'youtubeId': '', 'mediaCounts': {}}"
+    },
+    {
+      "name": "no sidebar; app fills 390x844",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "15 theme chips",
+      "ok": true,
+      "detail": "15"
+    },
+    {
+      "name": "chart rows 6 (APK playlist)",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "default theme A + meta #0B0E14",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pretendard Variable woff2 loaded (FontFace status=loaded)",
+      "ok": true,
+      "detail": "[{'family': 'Pretendard Variable', 'status': 'loaded'}]"
+    },
+    {
+      "name": "Korean text rendered with Pretendard Variable (isCustomFont, no serif fallback)",
+      "ok": true,
+      "detail": "{'title': [{'familyName': 'Pretendard Variable', 'postScriptName': 'PretendardVariable-Regular', 'isCustomFont': True, 'glyphCount': 6}], 'hero': [{'familyName': 'Pretendard Variable', 'postScriptName': 'PretendardVariable-Regular', 'isCustomFont': True, 'glyphCount': 6}], 'wordmark': [{'familyName': 'Pretendard Variable', 'postScriptName': 'PretendardVariable-Regular', 'isCustomFont': True, 'glyphCount': 4}], 'sub': [{'familyName': 'Pretendard Variable', 'postScriptName': 'PretendardVariable-Regular', 'isCustomFont': True, 'glyphCount': 21}]}"
+    },
+    {
+      "name": "font stack: Pretendard Variable first, sans-serif last (no serif)",
+      "ok": true,
+      "detail": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Noto Sans CJK KR\", \"Malgun Gothic\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    },
+    {
+      "name": "테마 A 토큰: bg #0B0E14 · surface #141821 · accent/sub 화이트·슬레이트 · heart #E05252",
+      "ok": true,
+      "detail": "['#0B0E14', '#141821', '#FFFFFF', '#8E97A8', '#E05252', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF']"
+    },
+    {
+      "name": "테마 A 실제 색: 히어로 재생 버튼 화이트 원형 · 로즈골드·앰버 아이콘 브랜드 마크(icon-192.png) · 워드마크 화이트",
+      "ok": true,
+      "detail": "{'heroPlay': 'rgb(255, 255, 255)', 'heroPlayFg': 'rgb(11, 14, 20)', 'brandMark': {'tag': 'IMG', 'src': './icon-192.png', 'w': 192, 'h': 192, 'rounded': '7px'}, 'brandColor': 'rgb(255, 255, 255)'}"
+    },
+    {
+      "name": "v2.2 앱 아이콘: 로즈골드·앰버 웨이브 192/512/maskable PNG + 따뜻한 색(로즈·앰버) 픽셀 존재",
+      "ok": true,
+      "detail": "2585"
+    },
+    {
+      "name": "manifest link resolves under token path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no token shown in page text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "service worker registered + active + controlling",
+      "ok": true,
+      "detail": "{'scope': 'http://127.0.0.1:58309/nari/TESTTOKEN/', 'active': 'http://127.0.0.1:58309/nari/TESTTOKEN/sw.js', 'controller': True, 'keys': ['nari-shell-v2.2.0'], 'urls': ['/nari/TESTTOKEN/index.html', '/nari/TESTTOKEN/app.js', '/nari/TESTTOKEN/icon-192.png', '/nari/TESTTOKEN/icon-512.png', '/nari/TESTTOKEN/icon-512-maskable.png', '/nari/TESTTOKEN/fonts/PretendardVariable.woff2', '/nari/TESTTOKEN/', '/nari/TESTTOKEN/app.css', '/nari/TESTTOKEN/manifest.json']}"
+    },
+    {
+      "name": "sw cache name nari-shell-v2.2.0",
+      "ok": true,
+      "detail": "['nari-shell-v2.2.0']"
+    },
+    {
+      "name": "sw caches app shell + Pretendard font only",
+      "ok": true,
+      "detail": "['/nari/TESTTOKEN/index.html', '/nari/TESTTOKEN/app.js', '/nari/TESTTOKEN/icon-192.png', '/nari/TESTTOKEN/icon-512.png', '/nari/TESTTOKEN/icon-512-maskable.png', '/nari/TESTTOKEN/fonts/PretendardVariable.woff2', '/nari/TESTTOKEN/', '/nari/TESTTOKEN/app.css', '/nari/TESTTOKEN/manifest.json']"
+    },
+    {
+      "name": "settings has 3 theme options",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme B immediate + saved + meta #0A0A0B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "테마 B 토큰: bg #0A0A0B · surface #161618 · 무채색 화이트·#8A8A91",
+      "ok": true,
+      "detail": "['#0A0A0B', '#161618', '#FFFFFF', '#8A8A91', '#FFFFFF', '#FFFFFF']"
+    },
+    {
+      "name": "theme C meta #F7F7F9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "테마 C 토큰: bg #F7F7F9 · surface #FFFFFF · text/control #111113 · heart #DC4A4A",
+      "ok": true,
+      "detail": "['#F7F7F9', '#FFFFFF', '#111113', '#111113', '#111113', '#DC4A4A']"
+    },
+    {
+      "name": "theme persists after reload (C)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme back to A",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "browse has 15 theme cards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "browse theme chip filters home",
+      "ok": true,
+      "detail": "home CCM rows=1"
+    },
+    {
+      "name": "전체보기 clears chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "like saved to localStorage + aria",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "liked heart is muted red #E05252",
+      "ok": true,
+      "detail": "rgb(224, 82, 82)"
+    },
+    {
+      "name": "library shows liked song",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search matches lyrics body (shared lrc → 3곡)",
+      "ok": true,
+      "detail": "‘보라색으로’ 검색 결과\n3곡"
+    },
+    {
+      "name": "search 0 result → empty card + request form",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "request form has 순수 음원 기준 · 가사 싱크 notice",
+      "ok": true,
+      "detail": "순수 음원 기준 · 가사 싱크로 요청해요. 영상·MV 없이 합법 음원(.mp3)과 가사(.lrc)만 사용하며, 유튜브·외부 사이트에서 음원이나 가사를 가져오지 않아요. 관리자가 서버에 추가하면 차트에 나타나요."
+    },
+    {
+      "name": "need_lyrics checkbox toggles",
+      "ok": true,
+      "detail": "true/false/true"
+    },
+    {
+      "name": "POST /request 201 reflected in UI list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "requests.json saved atomically (1 item)",
+      "ok": true,
+      "detail": "[{'id': 1, 'title': '존재하지 않는 신곡', 'artist': '테스트 가수', 'need_lyrics': True, 'note': '라이브 버전도 부탁해요', 'status': 'pending', 'created_at': '2026-12-26T12:01:04+09:00'}]"
+    },
+    {
+      "name": "GET /requests reflects POST",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "duplicate POST → 200 duplicate",
+      "ok": true,
+      "detail": "200 {'ok': True, 'duplicate': True, 'request': {'id': 1, 'title': '존재하지 않는 신곡', 'artist': '테스트 가수', 'need_lyrics': True, 'note': '라이브 버전도 부탁해요', 'status': 'pending', 'created_at': '2026-12-26T12:01:04+09:00'}}"
+    },
+    {
+      "name": "invalid JSON → 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "empty title → 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "body > 8KB → 413",
+      "ok": true,
+      "detail": "413"
+    },
+    {
+      "name": "non-string title → 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "library shows requests list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "LRC [offset:+500] added (1000→1500, 2500→3000)",
+      "ok": true,
+      "detail": "{'lines': [{'time': 1500, 'text': '첫 줄'}, {'time': 3000, 'text': '둘째 줄'}], 'synced': True, 'offset': 500, 'raw': '[ti:x]\\n[offset:+500]\\n[00:01.00]첫 줄\\n[00:02.50]둘째 줄'}"
+    },
+    {
+      "name": "LRC negative offset clamps at 0",
+      "ok": true,
+      "detail": "{'lines': [{'time': 0, 'text': '앞부분'}], 'synced': True, 'offset': -250, 'raw': '[offset:-250]\\n[00:00.10]앞부분'}"
+    },
+    {
+      "name": "no manual lyric fine-tune UI",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full player opens + pure audio playing",
+      "ok": true,
+      "detail": "{'theme': 'A', 'loaded': True, 'loadError': '', 'tracks': 6, 'current': 0, 'playing': True, 'tab': 'home', 'chip': '', 'query': '', 'searchOpen': False, 'shuffle': False, 'repeat': 'off', 'likes': ['예시 곡 2|가수 이름'], 'requests': 1, 'requestsError': False, 'playerOpen': True, 'settingsOpen': False, 'swState': 'ready', 'editing': False, 'orderTheme': 'all', 'orderKeys': [], 'mediaCurrent': 'local', 'youtubeId': '', 'mediaCounts': {'local': 1}}"
+    },
+    {
+      "name": "player has synced lyric lines",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "player foot says pure audio/no MV",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Media Session metadata title/state",
+      "ok": true,
+      "detail": "{'has': True, 'title': '예시 곡 1', 'state': 'playing'}"
+    },
+    {
+      "name": "next button changes track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prev button returns track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lyric tap seeks + highlights line",
+      "ok": true,
+      "detail": "'재생 위치에 맞춰 줄이 바뀌어요' vs '재생 위치에 맞춰 줄이 바뀌어요'"
+    },
+    {
+      "name": "shuffle toggles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "repeat cycles off→all→one→off",
+      "ok": true,
+      "detail": "all/one/off/True"
+    },
+    {
+      "name": "player like toggles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "player close returns home",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no browser console errors before offline test",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "dynamic URLs never enter SW cache",
+      "ok": true,
+      "detail": "['/nari/TESTTOKEN/index.html', '/nari/TESTTOKEN/icon-512.png', '/nari/TESTTOKEN/icon-512-maskable.png', '/nari/TESTTOKEN/manifest.json', '/nari/TESTTOKEN/', '/nari/TESTTOKEN/app.css', '/nari/TESTTOKEN/app.js', '/nari/TESTTOKEN/fonts/PretendardVariable.woff2', '/nari/TESTTOKEN/icon-192.png']"
+    },
+    {
+      "name": "offline: app shell opens from SW cache; chart fetch reports error",
+      "ok": true,
+      "detail": "{'theme': 'A', 'loaded': True, 'loadError': 'Failed to fetch', 'tracks': 0, 'current': 0, 'playing': False, 'tab': 'home', 'chip': '', 'query': '', 'searchOpen': False, 'shuffle': False, 'repeat': 'off', 'likes': ['예시 곡 2|가수 이름'], 'requests': 0, 'requestsError': True, 'playerOpen': False, 'settingsOpen': False, 'swState': 'ready', 'editing': False, 'orderTheme': 'all', 'orderKeys': [], 'mediaCurrent': '', 'youtubeId': '', 'mediaCounts': {}}"
+    },
+    {
+      "name": "online reload recovers chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "빅 차트 130곡 로드 (TOP100 100 + 발라드 30, 제한 없음)",
+      "ok": true,
+      "detail": "130"
+    },
+    {
+      "name": "15개 테마 전체: 테마 곡 수 == 렌더 행 수 (제한 없음, 100곡 포함)",
+      "ok": true,
+      "detail": "[('최신가요 TOP100', 100, 100, '100곡'), ('CCM', 14, 14, '14곡'), ('발라드', 30, 30, '30곡'), ('댄스', 9, 9, '9곡'), ('트로트', 9, 9, '9곡'), ('힙합/R&B', 14, 14, '14곡'), ('인디', 8, 8, '8곡'), ('OST', 8, 8, '8곡'), ('드라이브', 13, 13, '13곡'), ('운동', 8, 8, '8곡'), ('카페', 30, 30, '30곡'), ('밤/잠잘때', 8, 8, '8곡'), ('출근', 13, 13, '13곡'), ('비오는날', 8, 8, '8곡'), ('추억 8090', 8, 8, '8곡')]"
+    },
+    {
+      "name": "TOP100 칩 → 100곡 모두 표시",
+      "ok": true,
+      "detail": "100곡"
+    },
+    {
+      "name": "곡 행 길게 누르기(≈450ms) → 순서 편집 모드 진입 (재생 안 됨)",
+      "ok": true,
+      "detail": "{'theme': 'A', 'loaded': True, 'loadError': '', 'tracks': 130, 'current': 0, 'playing': False, 'tab': 'home', 'chip': '최신가요 TOP100', 'query': '', 'searchOpen': False, 'shuffle': False, 'repeat': 'off', 'likes': ['예시 곡 2|가수 이름'], 'requests': 1, 'requestsError': False, 'playerOpen': False, 'settingsOpen': False, 'swState': 'ready', 'editing': True, 'orderTheme': '최신가요 TOP100', 'orderKeys': [], 'mediaCurrent': 'local', 'youtubeId': '', 'mediaCounts': {}}"
+    },
+    {
+      "name": "편집 모드 컨트롤: 위·아래 버튼 100개 + 드래그 핸들 100개 + 초기화·완료",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "아래로 버튼: 001 → 3번째 (002, 003, 001, 004)",
+      "ok": true,
+      "detail": "['TOP 곡 002', 'TOP 곡 003', 'TOP 곡 001', 'TOP 곡 004']"
+    },
+    {
+      "name": "localStorage nari_order_<테마> 즉시 저장 (100키)",
+      "ok": true,
+      "detail": "['top 곡 002|가수 이름', 'top 곡 003|가수 이름', 'top 곡 001|가수 이름']"
+    },
+    {
+      "name": "위로 버튼: 001 → 2번째, 저장 갱신",
+      "ok": true,
+      "detail": "(['TOP 곡 002', 'TOP 곡 001', 'TOP 곡 003'], ['top 곡 002|가수 이름', 'top 곡 001|가수 이름', 'top 곡 003|가수 이름'])"
+    },
+    {
+      "name": "완료 → 편집 모드 종료, 순서 유지",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "새로고침·다시 열기 후에도 TOP100 사용자 순서 유지 (002, 003, 001)",
+      "ok": true,
+      "detail": "['TOP 곡 002', 'TOP 곡 003', 'TOP 곡 001']"
+    },
+    {
+      "name": "재생(다음 곡)도 사용자 정렬 순서 유지 (002 → 003)",
+      "ok": true,
+      "detail": "('TOP 곡 002', 'TOP 곡 003')"
+    },
+    {
+      "name": "재진입: 길게 누르기로 다시 편집 모드",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "초기화 → localStorage 삭제 + 기본 순서(001, 002, 003) 복귀",
+      "ok": true,
+      "detail": "(None, ['TOP 곡 001', 'TOP 곡 002', 'TOP 곡 003'])"
+    },
+    {
+      "name": "발라드 테마: 30곡 전체 표시",
+      "ok": true,
+      "detail": "30곡"
+    },
+    {
+      "name": "발라드 테마도 길게 누르기 → 순서 편집 모드",
+      "ok": true,
+      "detail": "{'theme': 'A', 'loaded': True, 'loadError': '', 'tracks': 130, 'current': 2, 'playing': False, 'tab': 'home', 'chip': '발라드', 'query': '', 'searchOpen': False, 'shuffle': False, 'repeat': 'off', 'likes': ['예시 곡 2|가수 이름'], 'requests': 1, 'requestsError': False, 'playerOpen': False, 'settingsOpen': False, 'swState': 'ready', 'editing': True, 'orderTheme': '발라드', 'orderKeys': [], 'mediaCurrent': 'local', 'youtubeId': '', 'mediaCounts': {'local': 1}}"
+    },
+    {
+      "name": "다른 테마(발라드) 별도 키 nari_order_발라드 저장",
+      "ok": true,
+      "detail": "['발라드 곡 002|가수 이름', '발라드 곡 001|가수 이름']"
+    },
+    {
+      "name": "TOP100 키는 발라드 편집에 영향 없음(삭제된 상태 유지)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "발라드 순서 새로고침 후 유지 (002, 001, 003)",
+      "ok": true,
+      "detail": "['발라드 곡 002', '발라드 곡 001', '발라드 곡 003']"
+    },
+    {
+      "name": "TOP100 은 기본 순서 유지 (테마별 독립)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "다른 칩 선택 시 편집 모드 자동 종료",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "원래 6곡 playlist 복원 후 정상",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "no browser console errors (after order-edit tests, offline egress 제외)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "v2.2 playlist 3곡 로드 (로컬 1 · youtube_id 1 · youtube_id 없음 1)",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "v2.2 로컬 MP3 있는 곡은 기존 <audio>로 재생 + iframe 없음",
+      "ok": true,
+      "detail": "{'theme': 'A', 'loaded': True, 'loadError': '', 'tracks': 3, 'current': 0, 'playing': True, 'tab': 'home', 'chip': '', 'query': '', 'searchOpen': False, 'shuffle': False, 'repeat': 'off', 'likes': ['예시 곡 2|가수 이름'], 'requests': 1, 'requestsError': False, 'playerOpen': True, 'settingsOpen': False, 'swState': 'ready', 'editing': False, 'orderTheme': 'all', 'orderKeys': ['발라드'], 'mediaCurrent': 'local', 'youtubeId': '', 'mediaCounts': {'local': 1}}"
+    },
+    {
+      "name": "v2.2 MP3 없음 + youtube_id → 공식 youtube-nocookie iframe 임베드(보이는 16:9)",
+      "ok": true,
+      "detail": "('youtube', 'https://www.youtube-nocookie.com/embed/GxChUrrY4bc?rel=0&playsinline=1', {'x': 21, 'y': 69.5625, 'width': 348, 'height': 194.875})"
+    },
+    {
+      "name": "v2.2 iframe: 보임(숨김 아님) · allowfullscreen/allow · referrerpolicy=strict-origin-when-cross-origin· 외부 이동 링크 없음",
+      "ok": true,
+      "detail": "{'allow': 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share', 'ref': 'strict-origin-when-cross-origin', 'vis': True, 'hidden': False}"
+    },
+    {
+      "name": "v2.2 MP3 없음 + youtube_id 없음 → \"음원 준비 중 · 영상 ID 연결 전\" + \"요청함 저장\" 버튼",
+      "ok": true,
+      "detail": "('none', '음원 준비 중\\n영상 ID 연결 전 · 요청함에 저장해 두면 관리자가 확인해요\\n요청함 저장')"
+    },
+    {
+      "name": "요청함 저장 버튼 → POST /request 저장 + 버튼 \"요청함 저장됨 ✓\"",
+      "ok": true,
+      "detail": "('요청함 저장됨 ✓', [{'id': 2, 'title': '준비 중 곡', 'artist': '나리송', 'need_lyrics': False, 'note': '음원 준비 중 · 영상 ID 연결 전', 'status': 'pending', 'created_at': '2026-12-26T12:01:35+09:00'}])"
+    },
+    {
+      "name": "요청함 저장 후 상태 문구 + 중복 저장 방지(버튼 비활성)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2.2 플레이어 닫기 → 임베드 iframe 제거(숨김 재생 방지)",
+      "ok": true,
+      "detail": "0"
+    }
+  ]
+}

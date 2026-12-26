@@ -1,0 +1,27 @@
+# ---- 음원·가사·요청·비밀값: 절대 저장소에 넣지 않는다 ----
+*.mp3
+*.m4a
+*.flac
+*.wav
+*.ogg
+*.lrc
+requests.json
+requests.json.tmp
+.secret_path
+nari_url.txt
+*secret*
+
+# ---- 키스토어·앱 빌드 산출물 ----
+*.keystore
+*.jks
+*.apk
+*.aab
+debug.keystore
+
+# ---- 로컬 산출물 / 잡동사니 ----
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+nari-app-*.tar.gz
+nari-app-repo-*.tar.gz
