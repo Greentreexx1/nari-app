@@ -3,7 +3,7 @@
  * - /playlist.json, /stream/*, /lyrics/*, /request(s) 는 항상 네트워크(no-store)
  * - 모든 경로는 상대(./) 기준 → /nari/<TOKEN>/ 아래 어디서든 동작
  */
-const VERSION = 'nari-shell-v2.2.1';
+const VERSION = 'nari-shell-v2.2.2';
 const SHELL = [
   './',
   './index.html',

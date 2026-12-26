@@ -584,8 +584,8 @@ html[data-theme="C"] .bigart { box-shadow: 0 22px 44px rgba(17, 18, 22, .18), 0 
 /* v2.2: 로컬 MP3가 없을 때 — 공식 YouTube 플레이어 임베드(보이는 16:9) 또는 준비 중 안내 */
 .yt-embed { flex: 0 0 auto; margin: clamp(8px, 2.2dvh, 20px) 0 clamp(8px, 1.8dvh, 16px); }
 .yt-frame-wrap {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
-  background: #000; border: 1px solid var(--border); box-shadow: 0 22px 48px rgba(0, 0, 0, .42);
+  position: relative; width: 200px; height: 200px; margin: 0 auto; border-radius: 18px; overflow: hidden;
+  background: #000; border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(0, 0, 0, .42);
 }
 html[data-theme="C"] .yt-frame-wrap { box-shadow: 0 18px 36px rgba(17, 18, 22, .16); }
 .yt-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
