@@ -52,7 +52,7 @@
   // v2.2: 로컬 MP3가 아직 없고 youtube_id가 확인된 곡만 공식 YouTube 플레이어를 임베드한다.
   //    extraction/다운로드/광고 우회/숨김 재생 없음 — 화면 안에 보이는 16:9 iframe만 사용.
   const YT_EMBED_BASE = 'https://www.youtube-nocookie.com/embed/';
-  const YT_EMBED_PARAMS = '?rel=0&playsinline=1';
+  const YT_EMBED_PARAMS = '?rel=0&playsinline=1&autoplay=1';
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
