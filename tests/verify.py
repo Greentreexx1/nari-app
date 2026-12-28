@@ -267,7 +267,7 @@ def main():
             check('no sidebar; app fills 390x844', page.evaluate("!document.querySelector('.side') && (()=>{const r=document.querySelector('.app').getBoundingClientRect(); return Math.round(r.width)===390 && Math.round(r.height)===844})()"))
             check('15 theme chips', page.locator('#chipRow .chip').count() == 15, page.locator('#chipRow .chip').count())
             check('chart rows 6 (APK playlist)', page.locator('#trackList .row').count() == 6, page.locator('#trackList .row').count())
-            check('default winter theme W + meta #161F2B', page.evaluate("document.documentElement.dataset.theme==='W' && document.querySelector('#themeColorMeta').content==='#161F2B'"))
+            check('default Korean calendar theme', page.evaluate("NARI.state().themeMode==='auto' && document.documentElement.dataset.theme===NARI.calendarTheme(new Date().toISOString())"))
             page.click('.js-gear'); page.click('[data-settheme="A"]'); page.click('#settingsClose'); page.wait_for_timeout(400)
             # ---- 실제 렌더 폰트 확인 (CDP platform fonts) ----
             page.evaluate('document.fonts.ready')
@@ -306,12 +306,12 @@ def main():
             sw = page.evaluate("""async () => {
               const reg = await navigator.serviceWorker.ready;
               const keys = await caches.keys();
-              const c = await caches.open('nari-shell-v2.2.4');
+              const c = await caches.open('nari-shell-v2.2.5');
               const urls = (await c.keys()).map(r => new URL(r.url).pathname);
               return {scope: reg.scope, active: reg.active && reg.active.scriptURL, controller: !!navigator.serviceWorker.controller, keys, urls};
             }""")
             check('service worker registered + active + controlling', sw['controller'] and sw['active'] and sw['scope'].endswith(f'/nari/{TOKEN_FOR_TEST}/'), sw)
-            check('sw cache name nari-shell-v2.2.4', 'nari-shell-v2.2.4' in sw['keys'], sw['keys'])
+            check('sw cache name nari-shell-v2.2.5', 'nari-shell-v2.2.5' in sw['keys'], sw['keys'])
             shell_ok = all(any(u.endswith(x) for u in sw['urls']) for x in ('/index.html', '/app.css', '/app.js', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png', '/fonts/PretendardVariable.woff2'))
             check('sw caches app shell + Pretendard font only', shell_ok and not any(('/playlist.json' in u or '/stream/' in u or '/lyrics/' in u or u.endswith('/request') or u.endswith('/requests')) for u in sw['urls']), sw['urls'])
 
@@ -322,7 +322,7 @@ def main():
             page.click('.js-gear')
             wait_until(page, 'NARI.state().settingsOpen')
             page.wait_for_timeout(300)
-            check('settings has 4 theme options', page.locator('#themeOptions .topt').count() == 4)
+            check('settings has 13 theme options', page.locator('#themeOptions .topt').count() == 13)
             page.screenshot(path=str(OUT / 'nari-pwa-A-settings.png'))
             page.click('[data-settheme="B"]')
             page.wait_for_timeout(120)
@@ -475,7 +475,7 @@ def main():
             check('no browser console errors before offline test', len(console_errors) == 0, console_errors[:5])
 
             # dynamic cache re-check after API traffic
-            urls2 = page.evaluate("""async () => { const c = await caches.open('nari-shell-v2.2.4'); return (await c.keys()).map(r => new URL(r.url).pathname); }""")
+            urls2 = page.evaluate("""async () => { const c = await caches.open('nari-shell-v2.2.5'); return (await c.keys()).map(r => new URL(r.url).pathname); }""")
             check('dynamic URLs never enter SW cache', not any(('/playlist.json' in u or '/stream/' in u or '/lyrics/' in u or u.endswith('/request') or u.endswith('/requests')) for u in urls2), urls2)
 
             # offline app shell test

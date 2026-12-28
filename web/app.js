@@ -12,13 +12,53 @@
   const PREF_ORDER = 'nari_order_';        // 테마별 사용자 정렬 순서: nari_order_<테마>
   const ALL_THEME = 'all';                 // 칩 없이 보는 전체 차트의 정렬 키
   const LONG_PRESS_MS = 450;               // 곡 행 길게 누르기 → 순서 편집 모드
-  const THEME_COLORS = { A: '#0B0E14', B: '#0A0A0B', C: '#F7F7F9', W: '#161F2B' };
+  const THEME_COLORS = { A:'#0B0E14', B:'#0A0A0B', C:'#F7F7F9', W:'#161F2B', X:'#132621', N:'#181F31', L:'#342127', S:'#272230', M:'#1E3026', U:'#132E36', F:'#32291E', T:'#33281F' };
   const THEMES = {
     A: { name: '딥 네이비', desc: '딥 네이비 + 순백 컨트롤, 절제된 모노톤 (기본)' },
     B: { name: '옵시디언 블랙', desc: '완전 무채색 다크, 화이트 컨트롤' },
     C: { name: '에디토리얼 라이트', desc: '소프트 화이트, 다크 잉크 컨트롤' },
-    W: { name: '겨울 새벽', desc: '눈 덮인 새벽빛 · 아이스 블루와 딥 슬레이트' }
+    W: { name: '겨울 새벽', desc: '아이스 블루 · 딥 슬레이트' },
+    X: { name: '크리스마스', desc: '포레스트 그린 · 샴페인 골드' },
+    N: { name: '신년', desc: '미드나이트 네이비 · 골드' },
+    L: { name: '설날', desc: '자주빛 · 달빛 아이보리' },
+    S: { name: '봄', desc: '라벤더 · 차분한 블러시' },
+    M: { name: '가정의 달', desc: '세이지 그린 · 부드러운 크림' },
+    U: { name: '여름', desc: '딥 오션 · 페일 민트' },
+    F: { name: '가을', desc: '웜 브라운 · 앰버' },
+    T: { name: '추석', desc: '달빛 골드 · 적갈색' }
   };
+
+  // Calendar uses Korean civil time and Dangi lunar calendar. No network or tracking.
+  const KST_DATE = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'});
+  function kstParts(date) {
+    const parts = KST_DATE.formatToParts(date);
+    const n = (k) => Number(parts.find((p)=>p.type===k).value);
+    return {year:n('year'),month:n('month'),day:n('day')};
+  }
+  function nearLunarDay(date, month, day, radius) {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-u-ca-dangi',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
+      if (fmt.resolvedOptions().calendar!=='dangi') return false;
+      for (let i=-radius;i<=radius;i++) {
+        const p=fmt.formatToParts(new Date(date.getTime()+i*86400000));
+        const m=p.find(x=>x.type==='month')?.value, d=p.find(x=>x.type==='day')?.value;
+        if (m===String(month)&&d===String(day)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function calendarTheme(date=new Date()) {
+    const {month:m,day:d}=kstParts(date);
+    if(m===12 && d>=20) return 'X';
+    if(m===1 && d<=10) return 'N';
+    if((m===1||m===2) && nearLunarDay(date,1,1,3)) return 'L';
+    if((m===9||m===10||m===8) && nearLunarDay(date,8,15,3)) return 'T';
+    if(m===5) return 'M';
+    if(m>=3 && m<=4) return 'S';
+    if(m>=6 && m<=8) return 'U';
+    if(m>=9 && m<=11) return 'F';
+    return 'W';
+  }
   const CHIPS = [
     '최신가요 TOP100', 'CCM', '발라드', '댄스', '트로트', '힙합/R&B', '인디', 'OST',
     '드라이브', '운동', '카페', '밤/잠잘때', '출근', '비오는날', '추억 8090'
@@ -77,7 +117,7 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   const state = {
-    theme: 'W',
+    theme: 'W', themeMode: 'auto',
     tracks: [], loaded: false, loadError: '',
     tab: 'home',
     chip: '',
@@ -112,15 +152,14 @@
   // ---------------------------------------------------------------- storage --
   function loadTheme() {
     try {
-      // The winter default is a one-time migration; later manual choices are respected.
-      if (!localStorage.getItem('nari_winter_default_v1')) {
-        localStorage.setItem('nari_winter_default_v1', '1');
-        localStorage.setItem(PREF_THEME, 'W');
-        return 'W';
+      if (!localStorage.getItem('nari_calendar_theme_v1')) {
+        localStorage.setItem('nari_calendar_theme_v1','1');
+        localStorage.setItem(PREF_THEME,'auto');
+        return 'auto';
       }
-      const t = localStorage.getItem(PREF_THEME);
-      return THEMES[t] ? t : 'W';
-    } catch (_) { return 'W'; }
+      const t=localStorage.getItem(PREF_THEME);
+      return t==='auto'||THEMES[t] ? t : 'auto';
+    } catch (_) { return 'auto'; }
   }
   function loadLikes() {
     try {
@@ -171,16 +210,20 @@
   }
   function orderedVisible() { return applyOrder(visibleTracks(), themeKey()); }
 
-  function applyTheme(theme, persist) {
-    if (!THEMES[theme]) theme = 'W';
-    state.theme = theme;
-    document.documentElement.dataset.theme = theme;
-    const meta = $('#themeColorMeta');
-    if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
-    const scheme = document.querySelector('meta[name="color-scheme"]');
-    if (scheme) scheme.setAttribute('content', theme === 'C' ? 'light' : 'dark');
-    if (persist) { try { localStorage.setItem(PREF_THEME, theme); } catch (_) {} }
-    renderThemeOptions();
+  function applyTheme(mode, persist) {
+    if(mode!=='auto'&&!THEMES[mode]) mode='auto';
+    const theme=mode==='auto'?calendarTheme():mode;
+    state.themeMode=mode; state.theme=theme;
+    document.documentElement.dataset.theme=theme;
+    const meta=$('#themeColorMeta'); if(meta) meta.setAttribute('content',THEME_COLORS[theme]);
+    const scheme=document.querySelector('meta[name="color-scheme"]');
+    if(scheme) scheme.setAttribute('content',theme==='C'?'light':'dark');
+    if(persist) { try { localStorage.setItem(PREF_THEME,mode); } catch (_) {} }
+    setTodayLabel(); renderThemeOptions();
+  }
+  function refreshCalendarTheme() {
+    if(state.themeMode==='auto'&&state.theme!==calendarTheme()) applyTheme('auto',false);
+    else setTodayLabel();
   }
 
   // ------------------------------------------------------------------ utils --
@@ -454,10 +497,10 @@
   // --------------------------------------------------------------- renderers --
   function renderThemeOptions() {
     const mount = $('#themeOptions'); if (!mount) return;
-    mount.innerHTML = Object.keys(THEMES).map((k) => {
-      const t = THEMES[k];
-      return `<button class="topt${state.theme === k ? ' active' : ''}" type="button" data-settheme="${k}" aria-pressed="${state.theme === k}">
-        <span class="sw ${k}" aria-hidden="true"></span>
+    mount.innerHTML = ['auto',...Object.keys(THEMES)].map((k) => {
+      const t=k==='auto'?{name:'계절 자동 테마',desc:'현재 '+THEMES[calendarTheme()].name+' · 한국 날짜에 맞춰 자동 전환'}:THEMES[k];
+      return `<button class="topt${state.themeMode === k ? ' active' : ''}" type="button" data-settheme="${k}" aria-pressed="${state.themeMode === k}">
+        <span class="sw ${k==='auto'?calendarTheme():k}" aria-hidden="true"></span>
         <span class="tinfo"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></span>
         <span class="tick" aria-hidden="true">${icon('check')}</span>
       </button>`;
@@ -1675,6 +1718,7 @@
         return;
       }
 
+      if (target.closest('#miniPrev')) { e.stopPropagation(); prevTrack(); return; }
       if (target.closest('#miniPlay')) { e.stopPropagation(); togglePlay(); return; }
       if (target.closest('#miniNext')) { e.stopPropagation(); nextTrack(false); return; }
       if (target.closest('#miniPlayer')) { openPlayer(); return; }
@@ -1802,7 +1846,7 @@
       if (state.playerOpen && overlay !== 'player') closePlayer(true);
     });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && state.searchOpen) renderSearch();
+      if (!document.hidden) { refreshCalendarTheme(); if(state.searchOpen) renderSearch(); }
     });
   }
 
@@ -1831,10 +1875,10 @@
     const el = $('#todayLabel'); if (!el) return;
     let dateText = '';
     try {
-      const f = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' });
+      const f = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month: 'long', day: 'numeric' });
       dateText = f.format(new Date());
     } catch (_) {}
-    el.textContent = `나리${dateText ? ' · ' + dateText : ''} · 실시간 차트`;
+    el.textContent = `${dateText || '나리'} · ${THEMES[state.theme]?.name || '실시간 차트'} · 실시간 차트`;
   }
 
   function init() {
@@ -1842,6 +1886,7 @@
     state.likes = new Set(loadLikes());
     state.orders = loadOrders();
     setTodayLabel();
+    setInterval(refreshCalendarTheme,60000);
     setupAudio();
     setupMediaSession();
     playerAmbientEl = $('#player');
@@ -1858,13 +1903,14 @@
 
   // 테스트·진단용 최소 공개 API (비밀값 없음)
   window.NARI = Object.freeze({
-    version: '2.2',
+    version: '2.2.5',
+    calendarTheme: (iso)=>calendarTheme(new Date(iso)),
     parseLrc,
     state: () => {
       const cur = currentTrack();
       const mediaCounts = {};
       Object.keys(state.media).forEach((k) => { const v = state.media[k]; mediaCounts[v] = (mediaCounts[v] || 0) + 1; });
-      return { theme: state.theme, loaded: state.loaded, loadError: state.loadError, tracks: state.tracks.length, current: state.current, playing: state.playing, tab: state.tab, chip: state.chip, query: state.query, searchOpen: state.searchOpen, shuffle: state.shuffle, repeat: state.repeat, likes: Array.from(state.likes), requests: state.requests.length, requestsError: state.requestsError, playerOpen: state.playerOpen, lyricsExpanded: state.lyricsExpanded, settingsOpen: state.settingsOpen, swState: state.swState, editing: state.editing, orderTheme: state.chip || 'all', orderKeys: Object.keys(state.orders), mediaCurrent: cur ? mediaMode(cur) : '', youtubeId: cur ? (cur.youtubeId || '') : '', mediaCounts };
+      return { theme: state.theme, themeMode:state.themeMode, loaded: state.loaded, loadError: state.loadError, tracks: state.tracks.length, current: state.current, playing: state.playing, tab: state.tab, chip: state.chip, query: state.query, searchOpen: state.searchOpen, shuffle: state.shuffle, repeat: state.repeat, likes: Array.from(state.likes), requests: state.requests.length, requestsError: state.requestsError, playerOpen: state.playerOpen, lyricsExpanded: state.lyricsExpanded, settingsOpen: state.settingsOpen, swState: state.swState, editing: state.editing, orderTheme: state.chip || 'all', orderKeys: Object.keys(state.orders), mediaCurrent: cur ? mediaMode(cur) : '', youtubeId: cur ? (cur.youtubeId || '') : '', mediaCounts };
     }
   });
 
