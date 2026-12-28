@@ -267,7 +267,8 @@ def main():
             check('no sidebar; app fills 390x844', page.evaluate("!document.querySelector('.side') && (()=>{const r=document.querySelector('.app').getBoundingClientRect(); return Math.round(r.width)===390 && Math.round(r.height)===844})()"))
             check('15 theme chips', page.locator('#chipRow .chip').count() == 15, page.locator('#chipRow .chip').count())
             check('chart rows 6 (APK playlist)', page.locator('#trackList .row').count() == 6, page.locator('#trackList .row').count())
-            check('default theme A + meta #0B0E14', page.evaluate("document.documentElement.dataset.theme==='A' && document.querySelector('#themeColorMeta').content==='#0B0E14'"))
+            check('default winter theme W + meta #161F2B', page.evaluate("document.documentElement.dataset.theme==='W' && document.querySelector('#themeColorMeta').content==='#161F2B'"))
+            page.click('.js-gear'); page.click('[data-settheme="A"]'); page.click('#settingsClose'); page.wait_for_timeout(400)
             # ---- 실제 렌더 폰트 확인 (CDP platform fonts) ----
             page.evaluate('document.fonts.ready')
             page.wait_for_timeout(200)
@@ -305,12 +306,12 @@ def main():
             sw = page.evaluate("""async () => {
               const reg = await navigator.serviceWorker.ready;
               const keys = await caches.keys();
-              const c = await caches.open('nari-shell-v2.2.0');
+              const c = await caches.open('nari-shell-v2.2.4');
               const urls = (await c.keys()).map(r => new URL(r.url).pathname);
               return {scope: reg.scope, active: reg.active && reg.active.scriptURL, controller: !!navigator.serviceWorker.controller, keys, urls};
             }""")
             check('service worker registered + active + controlling', sw['controller'] and sw['active'] and sw['scope'].endswith(f'/nari/{TOKEN_FOR_TEST}/'), sw)
-            check('sw cache name nari-shell-v2.2.0', 'nari-shell-v2.2.0' in sw['keys'], sw['keys'])
+            check('sw cache name nari-shell-v2.2.4', 'nari-shell-v2.2.4' in sw['keys'], sw['keys'])
             shell_ok = all(any(u.endswith(x) for u in sw['urls']) for x in ('/index.html', '/app.css', '/app.js', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png', '/fonts/PretendardVariable.woff2'))
             check('sw caches app shell + Pretendard font only', shell_ok and not any(('/playlist.json' in u or '/stream/' in u or '/lyrics/' in u or u.endswith('/request') or u.endswith('/requests')) for u in sw['urls']), sw['urls'])
 
@@ -321,7 +322,7 @@ def main():
             page.click('.js-gear')
             wait_until(page, 'NARI.state().settingsOpen')
             page.wait_for_timeout(300)
-            check('settings has 3 theme options', page.locator('#themeOptions .topt').count() == 3)
+            check('settings has 4 theme options', page.locator('#themeOptions .topt').count() == 4)
             page.screenshot(path=str(OUT / 'nari-pwa-A-settings.png'))
             page.click('[data-settheme="B"]')
             page.wait_for_timeout(120)
@@ -444,13 +445,18 @@ def main():
             check('next button changes track', page.evaluate('NARI.state().current') == 1 and page.locator('#playerTitle').inner_text() == '예시 곡 2')
             page.click('#prevBtn'); page.wait_for_timeout(450)
             check('prev button returns track', page.evaluate('NARI.state().current') == 0 and page.locator('#playerTitle').inner_text() == '예시 곡 1')
-            # lyric tap to seek
+            # full-screen lyrics, then a line tap seeks within the song.
+            small_lyric_height = page.locator('#lyricLines').bounding_box()['height']
+            page.click('#lyricExpand'); page.wait_for_timeout(200)
+            check('full lyrics expand, keeps playback controls', page.evaluate('NARI.state().lyricsExpanded') and not page.locator('#bigArtWrap').is_visible() and page.locator('#playerPlay').is_visible() and page.locator('#lyricLines').bounding_box()['height'] > small_lyric_height)
             target_line = page.locator('#lyricLines .line[data-time="7000"]')
             target_text = target_line.inner_text()
             target_line.click()
             page.wait_for_timeout(350)
             now_text = page.locator('#lyricLines .now').inner_text()
             check('lyric tap seeks + highlights line', target_text in now_text, f'{target_text!r} vs {now_text!r}')
+            page.click('#lyricExpand')
+            check('lyrics collapse restores album art', not page.evaluate('NARI.state().lyricsExpanded') and page.locator('#bigArtWrap').is_visible())
             page.click('#shuffleBtn'); check('shuffle toggles', page.evaluate('NARI.state().shuffle') is True)
             page.click('#shuffleBtn')
             page.click('#repeatBtn'); r1 = page.evaluate('NARI.state().repeat')
@@ -469,7 +475,7 @@ def main():
             check('no browser console errors before offline test', len(console_errors) == 0, console_errors[:5])
 
             # dynamic cache re-check after API traffic
-            urls2 = page.evaluate("""async () => { const c = await caches.open('nari-shell-v2.2.0'); return (await c.keys()).map(r => new URL(r.url).pathname); }""")
+            urls2 = page.evaluate("""async () => { const c = await caches.open('nari-shell-v2.2.4'); return (await c.keys()).map(r => new URL(r.url).pathname); }""")
             check('dynamic URLs never enter SW cache', not any(('/playlist.json' in u or '/stream/' in u or '/lyrics/' in u or u.endswith('/request') or u.endswith('/requests')) for u in urls2), urls2)
 
             # offline app shell test

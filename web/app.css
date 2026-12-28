@@ -813,3 +813,60 @@ html[data-theme="C"] button:focus-visible, html[data-theme="C"] [tabindex]:focus
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* NARI Winter Dawn · frosted slate, calm icy blue, and generous lyric reading area. */
+html[data-theme="W"] {
+  --bg:#161F2B; --bg2:#1C2937; --surface:#253746;
+  --surface-2:rgba(231,244,253,.065); --glass:rgba(229,244,255,.07); --glass-strong:rgba(25,39,52,.98);
+  --border:rgba(217,236,249,.13); --border-strong:rgba(209,235,252,.48); --line:rgba(219,236,250,.09);
+  --text:#F4F9FD; --sub:#B3C7D8; --muted:#849BAF; --accent:#D0EAFE; --accent2:#C0D7E6;
+  --coral:#E49B98; --on-accent:#182633; --chip:rgba(214,238,253,.08); --chip-border:rgba(207,235,252,.15);
+  --chip-active-bg:#D0EAFE; --chip-active-text:#1B2B38; --nav:rgba(22,31,43,.94); --nav-border:rgba(209,236,250,.12);
+  --mini-bg:rgba(33,49,63,.94); --field:rgba(235,247,255,.07); --field-border:rgba(218,239,252,.14);
+  --track:rgba(205,229,246,.21); --lyric-bg:rgba(207,234,250,.115); --lyric-past:rgba(179,199,216,.52);
+  --scrim:rgba(9,16,24,.76); --shadow:0 14px 36px rgba(6,13,20,.24); --row-current-bg:rgba(208,234,254,.095);
+  --play-bg:#D0EAFE; --play-fg:#182633; --play-shadow:0 8px 26px rgba(5,17,27,.38);
+  --hero-play-bg:#D0EAFE; --hero-play-fg:#182633; --hero-grad:#314859;
+  --ambient:radial-gradient(ellipse at 10% -20%,rgba(154,198,224,.25),transparent 52%),
+    radial-gradient(ellipse at 100% 0%,rgba(234,246,255,.10),transparent 43%),linear-gradient(160deg,#263D50 0%,#182533 42%,#161F2B 100%);
+  --sheet-line:rgba(219,236,250,.10); --settings-active-bg:rgba(214,238,253,.095);
+  --eq:#D0EAFE; --hero-shadow:0 12px 28px rgba(8,17,25,.24); --card-shadow:none;
+  --play-fade:linear-gradient(180deg,transparent 0%,rgba(22,31,43,.25) 38%,#161F2B 96%);
+}
+.sw.W { background:linear-gradient(145deg,#D6EDFC 0%,#6A96B0 44%,#263D50 70%,#161F2B 100%); }
+html[data-theme="W"] .pamb { background:radial-gradient(ellipse at 50% 0%,rgba(180,211,232,.20),transparent 65%),linear-gradient(160deg,#263D50,#161F2B 80%); }
+.album-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; display:block; opacity:0; transition:opacity .18s; }
+.art.has-cover .album-cover { opacity:1; }
+.art.has-cover .art-glyph { display:none; }
+.hero.has-cover .hero-art::after { border:0; }
+.hero-art.has-cover .album-cover { object-fit:cover; }
+.hero .hero-art.has-cover { inset:14px 14px 14px auto; width:42%; height:auto; aspect-ratio:1; border-radius:14px; }
+.hero:has(.hero-art.has-cover) { height:188px; align-items:center; }
+.hero:has(.hero-art.has-cover) .hero-scrim { background:linear-gradient(90deg,rgba(9,20,33,.90),rgba(13,26,40,.55) 57%,transparent 74%); }
+.hero:has(.hero-art.has-cover) .hero-meta { width:63%; }
+.hero:has(.hero-art.has-cover) h2 { font-size:19px; line-height:1.28; white-space:normal; }
+.hero:has(.hero-art.has-cover) .hero-bottom { align-items:center; }
+.hero:has(.hero-art.has-cover) .hero-play { width:36px; height:36px; }
+.bigart-wrap { margin:clamp(6px,1.4dvh,14px) 0 clamp(8px,1.6dvh,16px); cursor:pointer; }
+.bigart { width:min(68vw,26dvh,260px); border-radius:19px; }
+.lyric-card { max-height:none; min-height:110px; flex:1 1 0; margin-top:10px; }
+.lyric-expand { border:1px solid var(--border-strong); color:var(--accent); background:var(--surface-2);
+  font-size:11px; font-weight:650; border-radius:20px; padding:7px 11px; min-height:32px; }
+.lh .sync { font-size:10px; margin-left:auto; }
+.lines { -webkit-mask-image:none; mask-image:none; padding:8px 5px 14px; }
+.line { font-size:16px; padding:9px 10px; line-height:1.5; }
+.line.now { font-size:18px; }
+.line.instrumental { min-height:4px; height:4px; padding:0; margin:0; background:transparent; cursor:default; }
+.player.lyrics-expanded .bigart-wrap { display:none !important; }
+.player.lyrics-expanded .player-body .ptitle { padding:10px 2px 11px; border-bottom:1px solid var(--border); }
+.player.lyrics-expanded .ptitle h2 { font-size:19px; }
+.player.lyrics-expanded .lyric-card { background:transparent; border:0; padding:4px 0 0; margin-top:10px; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.player.lyrics-expanded .lh { padding:5px 0 12px; }
+.player.lyrics-expanded .lines { text-align:left; padding:18px 2px 42px; }
+.player.lyrics-expanded .line { font-size:21px; font-weight:650; color:var(--sub); padding:9px 8px; line-height:1.5; border-radius:8px; word-break:keep-all; }
+.player.lyrics-expanded .line.past { color:var(--lyric-past); }
+.player.lyrics-expanded .line.now { background:transparent; color:var(--text); font-size:25px; font-weight:800; }
+.player.lyrics-expanded .line.instrumental { min-height:4px; height:4px; padding:0; }
+.player.lyrics-expanded .pfoot { display:none; }
+.player.lyrics-expanded .playbig { width:54px; height:54px; }
+@media(max-height:650px){ .bigart { width:min(50vw,21dvh,165px); } .player.lyrics-expanded .line {font-size:19px;} .player.lyrics-expanded .line.now{font-size:23px;} }

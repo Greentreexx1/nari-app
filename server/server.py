@@ -95,7 +95,7 @@ STATIC_ROUTES = {
     "/favicon.ico": ("icon-192.png", "image/png", "public, max-age=3600"),
 }
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-       "font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; "
+       "font-src 'self'; img-src 'self' data: https://image.genie.co.kr https://cdnimg.melon.co.kr; media-src 'self'; connect-src 'self'; manifest-src 'self'; "
        "frame-src https://www.youtube-nocookie.com https://www.youtube.com; "
        "worker-src 'self'; frame-ancestors 'none'; base-uri 'self'")
 

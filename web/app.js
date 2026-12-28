@@ -12,11 +12,12 @@
   const PREF_ORDER = 'nari_order_';        // 테마별 사용자 정렬 순서: nari_order_<테마>
   const ALL_THEME = 'all';                 // 칩 없이 보는 전체 차트의 정렬 키
   const LONG_PRESS_MS = 450;               // 곡 행 길게 누르기 → 순서 편집 모드
-  const THEME_COLORS = { A: '#0B0E14', B: '#0A0A0B', C: '#F7F7F9' };
+  const THEME_COLORS = { A: '#0B0E14', B: '#0A0A0B', C: '#F7F7F9', W: '#161F2B' };
   const THEMES = {
     A: { name: '딥 네이비', desc: '딥 네이비 + 순백 컨트롤, 절제된 모노톤 (기본)' },
     B: { name: '옵시디언 블랙', desc: '완전 무채색 다크, 화이트 컨트롤' },
-    C: { name: '에디토리얼 라이트', desc: '소프트 화이트, 다크 잉크 컨트롤' }
+    C: { name: '에디토리얼 라이트', desc: '소프트 화이트, 다크 잉크 컨트롤' },
+    W: { name: '겨울 새벽', desc: '눈 덮인 새벽빛 · 아이스 블루와 딥 슬레이트' }
   };
   const CHIPS = [
     '최신가요 TOP100', 'CCM', '발라드', '댄스', '트로트', '힙합/R&B', '인디', 'OST',
@@ -76,7 +77,7 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   const state = {
-    theme: 'A',
+    theme: 'W',
     tracks: [], loaded: false, loadError: '',
     tab: 'home',
     chip: '',
@@ -90,7 +91,7 @@
     requests: [], requestsLoaded: false, requestsError: false,
     submitting: false, reqStatus: '', reqStatusError: false,
     reqNeedLyrics: true, reqDrafts: null,
-    settingsOpen: false, playerOpen: false,
+    settingsOpen: false, playerOpen: false, lyricsExpanded: false,
     lyricsCache: new Map(),
     media: {},                  // track.key → 'local' | 'youtube' | 'none' | 'error' (로컬 MP3 확인 결과)
     mediaProbe: {},             // track.key → true (확인 요청 진행 중)
@@ -110,8 +111,16 @@
 
   // ---------------------------------------------------------------- storage --
   function loadTheme() {
-    try { const t = localStorage.getItem(PREF_THEME); return (t === 'A' || t === 'B' || t === 'C') ? t : 'A'; }
-    catch (_) { return 'A'; }
+    try {
+      // The winter default is a one-time migration; later manual choices are respected.
+      if (!localStorage.getItem('nari_winter_default_v1')) {
+        localStorage.setItem('nari_winter_default_v1', '1');
+        localStorage.setItem(PREF_THEME, 'W');
+        return 'W';
+      }
+      const t = localStorage.getItem(PREF_THEME);
+      return THEMES[t] ? t : 'W';
+    } catch (_) { return 'W'; }
   }
   function loadLikes() {
     try {
@@ -163,7 +172,7 @@
   function orderedVisible() { return applyOrder(visibleTracks(), themeKey()); }
 
   function applyTheme(theme, persist) {
-    if (!THEMES[theme]) theme = 'A';
+    if (!THEMES[theme]) theme = 'W';
     state.theme = theme;
     document.documentElement.dataset.theme = theme;
     const meta = $('#themeColorMeta');
@@ -216,6 +225,36 @@
     return './' + s.replace(/^\.\//, '');
   }
   function absAsset(rel) { try { return new URL(rel, location.href).href; } catch (_) { return ''; } }
+  function coverUrl(raw) {
+    try {
+      const u = new URL(String(raw || ''), location.href);
+      if (u.origin === location.origin && /(?:^|[/])artwork[/]/.test(u.pathname)) return u.href;
+      if (u.protocol !== 'https:' || u.username || u.password) return '';
+      if (u.hostname === 'image.genie.co.kr' && /\/img_album\//i.test(u.pathname)) return u.href;
+      if (u.hostname === 'cdnimg.melon.co.kr' && /\/album\/images\//i.test(u.pathname)) return u.href;
+    } catch (_) {}
+    return '';
+  }
+  function albumImageHtml(t) {
+    return t && (t.artworkThumbUrl || t.artworkUrl) ? '<img class="album-cover" src="' + esc(t.artworkThumbUrl || t.artworkUrl) + '" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">' : '';
+  }
+  function setCover(el, t) {
+    if (!el) return;
+    const u = t && t.artworkUrl || '';
+    const existing = el.querySelector('.album-cover');
+    if (existing && existing.getAttribute('src') === u) return;
+    if (existing) existing.remove();
+    el.classList.remove('has-cover');
+    if (!u) return;
+    const im = document.createElement('img');
+    im.className = 'album-cover';
+    im.alt = ''; im.referrerPolicy = 'no-referrer'; im.decoding = 'async';
+    im.addEventListener('load', () => { if (im.isConnected) el.classList.add('has-cover'); });
+    im.addEventListener('error', () => { if (im.isConnected) { im.hidden = true; el.classList.remove('has-cover'); } });
+    el.appendChild(im);
+    im.src = u;
+  }
+
 
   // v2.2 media helpers ------------------------------------------------------------------
   function normalizeYtId(v) {
@@ -229,8 +268,15 @@
   }
 
   // ------------------------------------------------------------------- LRC ---
+  function stripCaptionCues(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/\[(?:\s*)(?:음악|노래|박수|웃음|환호|효과음|간주|반주|music|applause|laughter|cheering|instrumental)(?:\s*)\]/giu, '')
+      .replace(/【(?:\s*)(?:음악|노래|박수|웃음|환호|효과음|간주|반주)(?:\s*)】/gu, '')
+      .replace(/\(\s*(?:light cheerful music|music|applause|instrumental)\s*\)/giu, '');
+  }
+
   function parseLrc(raw) {
-    const text = String(raw == null ? '' : raw).replace(/^\uFEFF/, '');
+    const text = stripCaptionCues(raw).replace(/^\uFEFF/, '');
     const rawLines = text.split(/\r\n|\r|\n/);
     let offsetMs = 0;
     for (const line of rawLines) {
@@ -252,7 +298,7 @@
         const ms = Math.max(0, (min * 60 + sec) * 1000 + frac + offsetMs);
         hits.push(ms);
       }
-      const body = line.replace(tsRe, '').replace(/\s+/g, ' ').trim();
+      const body = line.replace(tsRe, '').replace(/^\s*>>\s*/, '').replace(/^\s*♪\s*|\s*♪\s*$/g, '').replace(/\s+/g, ' ').trim();
       if (hits.length) {
         sawTimestamp = true;
         for (const ms of hits) timed.push({ time: ms, text: body });
@@ -352,6 +398,9 @@
           tags: collectTags(t),
           streamUrl: assetUrl(t.stream_url || t.streamUrl || t.url),
           lyricsUrl: assetUrl(t.lyrics_url || t.lyricsUrl || ''),
+          artworkUrl: coverUrl(t.artwork_url || t.artworkUrl || ''),
+          artworkThumbUrl: coverUrl(t.artwork_thumb_url || t.artwork_url || t.artworkUrl || ''),
+          album: typeof t.album === 'string' ? t.album : '',
           youtubeId: normalizeYtId(t.youtube_id || t.youtubeId || ''),
           file: typeof t.file === 'string' ? t.file : '',
           palette: i % 6,
@@ -428,7 +477,7 @@
       const dragging = opts.dragging ? ' dragging' : '';
       return `<div class="row editing${cur ? ' current' : ''}${dragging}" data-track="${t.idx}" data-key="${esc(t.key)}" aria-label="${esc(t.title)} — ${esc(t.artist)}, ${pos + 1}번째">
         <div class="rank${pos < 3 ? ' top' : ''}">${pos + 1}</div>
-        <div class="art pal-${t.palette}">${artGlyph}</div>
+        <div class="art pal-${t.palette}">${albumImageHtml(t)}${artGlyph}</div>
         <div class="txt"><div class="title">${esc(t.title)}${tag}</div><div class="artist">${esc(t.artist)}</div></div>
         <button class="mv" type="button" data-move="up" data-track="${t.idx}" aria-label="${esc(t.title)} 위로 이동"${pos === 0 ? ' disabled' : ''}>${icon('up')}</button>
         <button class="mv" type="button" data-move="down" data-track="${t.idx}" aria-label="${esc(t.title)} 아래로 이동"${pos === total - 1 ? ' disabled' : ''}>${icon('down')}</button>
@@ -437,7 +486,7 @@
     }
     return `<div class="row${cur ? ' current' : ''}" data-track="${t.idx}" role="button" tabindex="0" aria-label="${esc(t.title)} — ${esc(t.artist)}${cur ? ', 현재 선택됨' : ''}">
       <div class="rank${t.rank <= 3 ? ' top' : ''}">${esc(t.rank)}</div>
-      <div class="art pal-${t.palette}">${artGlyph}</div>
+      <div class="art pal-${t.palette}">${albumImageHtml(t)}${artGlyph}</div>
       <div class="txt"><div class="title">${esc(t.title)}${tag}</div><div class="artist">${esc(t.artist)}</div></div>
       ${playing ? '<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' : ''}
       <button class="heart${liked ? ' on' : ''}" type="button" data-like="${t.idx}" aria-label="${liked ? '좋아요 해제' : '좋아요'}" aria-pressed="${liked}">${icon(liked ? 'heart-fill' : 'heart')}</button>
@@ -454,7 +503,8 @@
     if (!art || !title || !artist || !hero) return;
     const t = state.tracks[state.heroIdx] || state.tracks[0];
     if (t) {
-      art.className = `art pal-${t.palette} hero-art`;
+      art.className = `art pal-${t.palette} hero-art${art.classList.contains('has-cover') ? ' has-cover' : ''}`;
+      setCover(art, t);
       title.textContent = t.title;
       artist.textContent = t.artist;
       hero.setAttribute('aria-label', `오늘의 추천 곡 ${t.title} 듣기`);
@@ -651,9 +701,9 @@
     if (!t) {
       if (miniTitle) miniTitle.textContent = 'NARI';
       if (miniArtist) miniArtist.textContent = state.loadError ? '차트 연결을 확인해 주세요' : '곡을 골라보세요';
-      if (miniArt) miniArt.className = 'art pal-0 mini-art';
+      if (miniArt) { miniArt.className = 'art pal-0 mini-art'; setCover(miniArt, null); }
     } else {
-      if (miniArt) miniArt.className = `art pal-${t.palette} mini-art`;
+      if (miniArt) { const cl = miniArt.classList.contains('has-cover'); miniArt.className = `art pal-${t.palette} mini-art${cl ? ' has-cover' : ''}`; setCover(miniArt, t); }
       if (miniTitle) miniTitle.textContent = t.title;
       if (miniArtist) miniArtist.textContent = t.artist;
     }
@@ -680,9 +730,26 @@
   }
 
   // 플레이어 상단 영역: 로컬 아트 / 공식 YouTube 임베드(16:9) / 음원 준비 중 안내 중 하나만 보인다.
+  function setLyricsExpanded(expanded) {
+    const t = currentTrack();
+    if (expanded && (!t || mediaMode(t) !== 'local' || !t.lyricsUrl)) return;
+    state.lyricsExpanded = !!expanded;
+    const player = $('#player'), btn = $('#lyricExpand'), title = $('#playerTitle'), close = $('#playerClose');
+    if (player) player.classList.toggle('lyrics-expanded', state.lyricsExpanded);
+    if (btn) {
+      btn.textContent = state.lyricsExpanded ? '앨범 보기' : '전체 가사';
+      btn.setAttribute('aria-expanded', String(state.lyricsExpanded));
+    }
+    if (close) close.setAttribute('aria-label', state.lyricsExpanded ? '전체 가사 닫기' : '플레이어 닫기');
+    if (title) title.setAttribute('aria-live', 'polite');
+    requestAnimationFrame(() => updateLyricHighlight(true));
+  }
+
   function syncMediaPanels(t) {
     const bigWrap = $('#bigArtWrap'), yt = $('#ytEmbed'), wrap = $('#ytFrameWrap'), pend = $('#mediaPending');
     const mode = t ? mediaMode(t) : 'local';
+    if (mode !== 'local' && state.lyricsExpanded) setLyricsExpanded(false);
+    const lyricExpand = $('#lyricExpand'); if (lyricExpand) lyricExpand.hidden = mode !== 'local' || !t || !t.lyricsUrl;
     if (bigWrap) bigWrap.hidden = mode !== 'local';
     if (yt) yt.hidden = mode !== 'youtube';
     if (pend) pend.hidden = mode !== 'none';
@@ -706,11 +773,11 @@
     if (!t) {
       $('#playerTitle').textContent = 'NARI';
       $('#playerArtist').textContent = '곡을 골라보세요';
-      if (bigArt) bigArt.className = 'art pal-0 bigart';
+      if (bigArt) { bigArt.className = 'art pal-0 bigart'; setCover(bigArt, null); }
       syncMediaPanels(null);
       return;
     }
-    if (bigArt) bigArt.className = `art pal-${t.palette} bigart`;
+    if (bigArt) { const cl = bigArt.classList.contains('has-cover'); bigArt.className = `art pal-${t.palette} bigart${cl ? ' has-cover' : ''}`; setCover(bigArt, t); }
     $('#playerTitle').textContent = t.title;
     $('#playerArtist').textContent = t.artist;
     if (playerAmbientEl) {
@@ -768,7 +835,7 @@
       key = t.key + '|empty';
     } else if (entry.synced) {
       status = '싱크 가사';
-      html = entry.lines.map((ln) => `<div class="line" data-time="${ln.time}" role="button" tabindex="0">${esc(ln.text || '♪')}</div>`).join('');
+      html = entry.lines.map((ln) => `<div class="line${ln.text ? '' : ' instrumental'}" data-time="${ln.time}" role="button" tabindex="0">${esc(ln.text || '')}</div>`).join('');
       key = t.key + '|sync';
     } else {
       status = '가사';
@@ -1211,8 +1278,8 @@
       navigator.mediaSession.metadata = new MediaMetadata({
         title: t.title,
         artist: t.artist,
-        album: 'NARI',
-        artwork: [
+        album: t.album || 'NARI',
+        artwork: t.artworkUrl ? [{src: t.artworkUrl}] : [
           { src: icon192, sizes: '192x192', type: 'image/png' },
           { src: icon512, sizes: '512x512', type: 'image/png' }
         ]
@@ -1319,6 +1386,7 @@
   function closePlayer(fromPop) {
     if (!state.playerOpen) return;
     state.playerOpen = false;
+    setLyricsExpanded(false);
     const p = $('#player'); if (p) p.hidden = true;
     clearYoutubeEmbed();   // 플레이어를 닫으면 임베드도 내려서 소리가 계속 나지 않게 한다
     syncPlaybackUI();
@@ -1501,6 +1569,16 @@
 
   // ---------------------------------------------------------------- events ---
   function bindEvents() {
+    document.addEventListener('load', (e) => {
+      const im = e.target;
+      if (im instanceof HTMLImageElement && im.classList.contains('album-cover')) im.parentElement?.classList.add('has-cover');
+    }, true);
+    document.addEventListener('error', (e) => {
+      const im = e.target;
+      if (im instanceof HTMLImageElement && im.classList.contains('album-cover')) {
+        im.hidden = true; im.parentElement?.classList.remove('has-cover');
+      }
+    }, true);
     document.addEventListener('click', (e) => {
       const target = e.target;
       if (!(target instanceof Element)) return;
@@ -1601,7 +1679,10 @@
       if (target.closest('#miniNext')) { e.stopPropagation(); nextTrack(false); return; }
       if (target.closest('#miniPlayer')) { openPlayer(); return; }
 
-      if (target.closest('#playerClose')) { closePlayer(false); return; }
+      if (target.closest('#lyricExpand') || target.closest('#bigArtWrap')) {
+        setLyricsExpanded(!state.lyricsExpanded); return;
+      }
+      if (target.closest('#playerClose')) { if (state.lyricsExpanded) setLyricsExpanded(false); else closePlayer(false); return; }
       if (target.closest('#playerPlay')) { togglePlay(); return; }
       if (target.closest('#prevBtn')) { prevTrack(); return; }
       if (target.closest('#nextBtn')) { nextTrack(false); return; }
@@ -1611,6 +1692,8 @@
 
       const lineEl = target.closest('.line[data-time]');
       if (lineEl) {
+        if (!state.lyricsExpanded) { setLyricsExpanded(true); return; }
+        if (lineEl.classList.contains('instrumental')) return;
         const ms = Number(lineEl.dataset.time);
         if (isFinite(ms)) seekToTime(ms / 1000);
         return;
@@ -1672,7 +1755,7 @@
       if (e.key === 'Escape') {
         if (state.editing) { exitOrderEdit(); return; }
         if (state.settingsOpen) { closeSettings(false); return; }
-        if (state.playerOpen) { closePlayer(false); return; }
+        if (state.playerOpen) { if (state.lyricsExpanded) setLyricsExpanded(false); else closePlayer(false); return; }
         if (state.searchOpen) { toggleSearch(false); return; }
       }
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1781,7 +1864,7 @@
       const cur = currentTrack();
       const mediaCounts = {};
       Object.keys(state.media).forEach((k) => { const v = state.media[k]; mediaCounts[v] = (mediaCounts[v] || 0) + 1; });
-      return { theme: state.theme, loaded: state.loaded, loadError: state.loadError, tracks: state.tracks.length, current: state.current, playing: state.playing, tab: state.tab, chip: state.chip, query: state.query, searchOpen: state.searchOpen, shuffle: state.shuffle, repeat: state.repeat, likes: Array.from(state.likes), requests: state.requests.length, requestsError: state.requestsError, playerOpen: state.playerOpen, settingsOpen: state.settingsOpen, swState: state.swState, editing: state.editing, orderTheme: state.chip || 'all', orderKeys: Object.keys(state.orders), mediaCurrent: cur ? mediaMode(cur) : '', youtubeId: cur ? (cur.youtubeId || '') : '', mediaCounts };
+      return { theme: state.theme, loaded: state.loaded, loadError: state.loadError, tracks: state.tracks.length, current: state.current, playing: state.playing, tab: state.tab, chip: state.chip, query: state.query, searchOpen: state.searchOpen, shuffle: state.shuffle, repeat: state.repeat, likes: Array.from(state.likes), requests: state.requests.length, requestsError: state.requestsError, playerOpen: state.playerOpen, lyricsExpanded: state.lyricsExpanded, settingsOpen: state.settingsOpen, swState: state.swState, editing: state.editing, orderTheme: state.chip || 'all', orderKeys: Object.keys(state.orders), mediaCurrent: cur ? mediaMode(cur) : '', youtubeId: cur ? (cur.youtubeId || '') : '', mediaCounts };
     }
   });
 

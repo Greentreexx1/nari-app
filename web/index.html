@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="A">
+<html lang="ko" data-theme="W">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NARI</title>
 <meta name="description" content="NARI — 광고 없는 개인 음악 스트리밍. 로즈골드·앰버 웨이브, 로컬 음원(.mp3)과 싱크 가사, 음원이 없으면 공식 YouTube 플레이어.">
-<meta name="theme-color" content="#0B0E14" id="themeColorMeta">
+<meta name="theme-color" content="#161F2B" id="themeColorMeta">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -226,6 +226,7 @@
         <div class="lh">
           <span class="lh-label"><svg class="ic lh-ic" aria-hidden="true"><use href="#i-lyrics"></use></svg>가사</span>
           <span class="sync" id="lyricStatus">싱크 가사</span>
+          <button class="lyric-expand" id="lyricExpand" type="button" aria-expanded="false" aria-controls="lyricLines">전체 가사</button>
         </div>
         <div class="lines" id="lyricLines" aria-live="off">
           <div class="no-lyric">가사를 불러오는 중…</div>
